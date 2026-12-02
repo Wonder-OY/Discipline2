@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1c">
+<title>بانک سوال بیوشیمی — متابولیسم</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ee; --surface:#fffdf9; --surface-2:#f0ede6; --ink:#151722; --ink-2:#4a4e5e; --muted:#8a8e9c;
+  --line:rgba(21,23,34,.08); --line-2:rgba(21,23,34,.14);
+  --ok:#0e9f6e; --ok-soft:#e3f6ee; --bad:#e0425a; --bad-soft:#fde8ec;
+  --shadow:0 1px 2px rgba(21,23,34,.04),0 12px 32px -16px rgba(21,23,34,.18);
+  --glass:rgba(245,243,238,.78);
+  --r:22px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b0e1a; --surface:#131728; --surface-2:#1a1f33; --ink:#eef0f7; --ink-2:#b9bdcc; --muted:#7c8196;
+    --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.13);
+    --ok:#34d399; --ok-soft:rgba(52,211,153,.12); --bad:#fb7185; --bad-soft:rgba(251,113,133,.12);
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 16px 40px -20px rgba(0,0,0,.7);
+    --glass:rgba(11,14,26,.78);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.95;font-size:15.5px;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+svg{display:block}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+
+/* ================= HERO ================= */
+.hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 120px;
+  background:
+   radial-gradient(60% 80% at 85% 0%,rgba(99,102,241,.55),transparent 60%),
+   radial-gradient(50% 70% at 0% 100%,rgba(20,184,166,.45),transparent 60%),
+   radial-gradient(40% 50% at 50% 50%,rgba(236,72,153,.18),transparent 70%),
+   #0a0e1c}
+.hero::before{content:"";position:absolute;inset:0;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v34' fill='none' stroke='%23fff' stroke-opacity='.06'/%3E%3Cpath d='M28 0v34L0 50v34l28 16 28-16V50L28 34' fill='none' stroke='%23fff' stroke-opacity='.045'/%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(to bottom,#000 30%,transparent);mask-image:linear-gradient(to bottom,#000 30%,transparent)}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;letter-spacing:.02em;
+  padding:5px 12px 5px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.2)}
+.hero h1{margin:18px 0 6px;font-size:clamp(1.9rem,6vw,2.7rem);line-height:1.35;font-weight:900;letter-spacing:-.01em}
+.hero h1 span{background:linear-gradient(90deg,#a5b4fc,#5eead4 60%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:rgba(255,255,255,.68);font-size:.95rem;max-width:520px}
+
+/* ================= SCORE PANEL ================= */
+.panel{position:relative;z-index:2;margin-top:-88px;background:var(--surface);border:1px solid var(--line);border-radius:28px;
+  box-shadow:var(--shadow);padding:20px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.ring{position:relative;width:112px;height:112px}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--surface-2)}
+.ring .prog{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.3}
+.ring b{font-size:1.55rem;font-weight:900;display:block}
+.ring small{font-size:.7rem;color:var(--muted);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--surface-2);border-radius:16px;padding:10px 12px}
+.kpi b{display:block;font-size:1.3rem;font-weight:800;line-height:1.5}
+.kpi span{font-size:.74rem;color:var(--muted);font-weight:600}
+.kpi.ok b{color:var(--ok)} .kpi.bad b{color:var(--bad)}
+@media (max-width:520px){
+  .panel{grid-template-columns:1fr;justify-items:center;padding:18px 14px}
+  .kpis{width:100%}
+}
+
+/* ================= TOPIC DASHBOARD ================= */
+.part-h{display:flex;align-items:baseline;gap:10px;margin:34px 2px 12px}
+.part-h h2{margin:0;font-size:1.05rem;font-weight:800}
+.part-h span{color:var(--muted);font-size:.8rem}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+@media (max-width:520px){.topics{grid-template-columns:1fr 1fr}}
+.tcard{--c:#6366f1;position:relative;text-align:right;cursor:pointer;border:1px solid var(--line);background:var(--surface);
+  border-radius:18px;padding:14px 14px 12px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tcard::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--c) 16%,transparent),transparent 60%);opacity:.9}
+.tcard>*{position:relative}
+.tcard:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.tcard.active{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.tcard .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-weight:900;font-size:.8rem;margin-bottom:8px}
+.tcard h3{margin:0;font-size:.92rem;font-weight:800;line-height:1.6}
+.tcard .meta{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-top:6px;font-weight:600}
+.mini{height:4px;border-radius:9px;background:var(--surface-2);margin-top:6px;overflow:hidden}
+.mini i{display:block;height:100%;border-radius:9px;background:var(--c);transition:width .6s}
+
+/* ================= STICKY BAR ================= */
+.bar{position:sticky;top:0;z-index:20;margin:30px -16px 0;padding:10px 16px;background:var(--glass);
+  backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{--c:#6366f1;flex:none;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 13px;cursor:pointer;
+  font-size:.82rem;font-weight:700;color:var(--ink-2);transition:.2s;display:flex;align-items:center;gap:6px}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:8px;margin-top:8px}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:0 12px;transition:.2s}
+.search:focus-within{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.search svg{color:var(--muted);flex:none}
+.search input{flex:1;border:0;background:transparent;outline:none;padding:8px 0;min-width:0}
+.ibtn{flex:none;width:40px;height:40px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--ink-2);transition:.2s;position:relative}
+.ibtn:hover{color:var(--ink);border-color:var(--ink-2)}
+.ibtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ibtn[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:var(--ink);color:var(--bg);font-size:.72rem;padding:3px 9px;border-radius:8px;pointer-events:none}
+
+/* ================= QUESTIONS ================= */
+.sec{display:flex;align-items:center;gap:12px;margin:34px 2px 14px}
+.sec .sw{width:10px;height:26px;border-radius:6px;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 40%,transparent))}
+.sec h2{margin:0;font-size:1.15rem;font-weight:900}
+.sec span{color:var(--muted);font-size:.8rem;font-weight:600}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(to left,var(--line-2),transparent)}
+
+.q{--c:#6366f1;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px 20px 16px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.q::before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(to left,var(--c),transparent 70%);opacity:.85}
+.q.in{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qn{font-size:1.5rem;font-weight:900;line-height:1;color:color-mix(in srgb,var(--c) 75%,var(--ink));min-width:34px}
+.qt{display:flex;flex-direction:column;line-height:1.5}
+.qt b{font-size:.76rem;color:var(--c);font-weight:800}
+.qt span{font-size:.7rem;color:var(--muted);font-weight:600}
+.badge{margin-right:auto;font-size:.68rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.bad{background:var(--bad-soft);color:var(--bad)}
+.qq{font-size:1.04rem;font-weight:700;margin:0 0 14px;color:var(--ink)}
+
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:12px;text-align:right;width:100%;border:1px solid var(--line-2);background:transparent;
+  border-radius:16px;padding:10px 12px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s,opacity .3s;font-size:.95rem;line-height:1.85}
+.opt:hover:not(:disabled){border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 6%,transparent)}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-size:.78rem;font-weight:800;background:var(--surface-2);color:var(--ink-2);margin-top:1px;transition:.2s}
+.opt .t{flex:1}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .l{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .l{background:var(--bad);color:#fff}
+.opt.dim{opacity:.45}
+.opt.correct.pop{animation:pop .4s}
+.opt.wrong.pop{animation:shake .4s}
+@keyframes pop{40%{transform:scale(1.015)}}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+
+.reveal{display:inline-flex;align-items:center;gap:6px;margin-top:14px;border:0;background:color-mix(in srgb,var(--c) 10%,transparent);
+  color:color-mix(in srgb,var(--c) 80%,var(--ink));font-weight:800;font-size:.82rem;border-radius:999px;padding:6px 14px;cursor:pointer;transition:.2s}
+.reveal:hover{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.reveal svg{transition:transform .3s}
+.q.open .reveal svg{transform:rotate(180deg)}
+.exp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+.q.open .exp{grid-template-rows:1fr}
+.exp>div{overflow:hidden}
+.exp-in{margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--surface-2);border-right:3px solid var(--c);font-size:.94rem;color:var(--ink-2);line-height:2}
+.exp-in .ans{display:flex;align-items:center;gap:8px;color:var(--ok);font-weight:800;margin-bottom:4px;font-size:.9rem}
+.exp-in b{color:var(--ink)}
+
+.empty{text-align:center;padding:60px 0;color:var(--muted)}
+.empty b{display:block;font-size:2.2rem}
+
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:30px 0 50px}
+
+.top{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:16px;border:1px solid var(--line-2);
+  background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;z-index:30}
+.top.show{opacity:1;transform:none;pointer-events:auto}
+
+@media print{
+  .hero,.panel,.part-h,.topics,.bar,.reveal,.top{display:none!important}
+  .q{break-inside:avoid;box-shadow:none}
+  .exp{grid-template-rows:1fr!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".6" stop-color="#14b8a6"/><stop offset="1" stop-color="#22c55e"/></linearGradient>
+</defs></svg>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>بیوشیمی دیسیپلین ۲</span>
+    <h1>بانک سوال <span>متابولیسم</span></h1>
+    <p>کربوهیدرات، آمینواسید و پروتئین — آزمون‌های سال‌های قبل و مجموعه‌ی ۲۵ سؤالی، با پاسخ تشریحی</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="ring">
+      <svg width="112" height="112" viewBox="0 0 112 112">
+        <circle class="track" cx="56" cy="56" r="48" fill="none" stroke-width="10"/>
+        <circle class="prog" id="ring" cx="56" cy="56" r="48" fill="none" stroke-width="10" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+      </svg>
+      <div class="center"><div><b id="pct">۰٪</b><small>پیشرفت</small></div></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi ok"><b id="kOk">۰</b><span>درست</span></div>
+      <div class="kpi bad"><b id="kBad">۰</b><span>غلط</span></div>
+      <div class="kpi"><b id="kLeft">۰</b><span>باقی‌مانده</span></div>
+    </div>
+  </div>
+
+  <div id="dash"></div>
+
+  <div class="bar" id="bar">
+    <div class="chips" id="chips"></div>
+    <div class="tools">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="جستجو در سوال، پاسخ یا سال آزمون…">
+      </label>
+      <button class="ibtn" id="shuffleBtn" data-tip="حالت آزمون (بُر زدن)" aria-label="بُر زدن">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      </button>
+      <button class="ibtn" id="wrongBtn" data-tip="فقط غلط‌ها" aria-label="فقط غلط‌ها">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+      </button>
+      <button class="ibtn" id="resetBtn" data-tip="شروع دوباره" aria-label="ریست">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <main id="list"></main>
+  <footer>منابع: آزمون‌های سال‌های قبل + لیست صدرا · مجموعه‌ی ۲۵ سؤالی ترکیبی</footer>
+</div>
+
+<button class="top" id="topBtn" aria-label="بالا">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+</button>
+
+<script>
+const TOPICS = {
+  hazm:     { name: 'هضم و جذب کربوهیدرات',     color: '#0891b2' },
+  glut:     { name: 'GLUTها و قند خون',          color: '#0284c7' },
+  glycogen: { name: 'گلیکوژن',                  color: '#2563eb' },
+  glyco:    { name: 'گلیکولیز و تنظیم آن',        color: '#d97706' },
+  shuttle:  { name: 'شاتل‌ها و مسیرهای جانبی',    color: '#ca8a04' },
+  gng:      { name: 'گلوکونئوژنز',               color: '#16a34a' },
+  krebs:    { name: 'پیروات دهیدروژناز و کربس',   color: '#0f766e' },
+  transam:  { name: 'ترانس‌آمیناسیون و PLP',      color: '#7c3aed' },
+  deam:     { name: 'دآمیناسیون',                color: '#9333ea' },
+  urea:     { name: 'چرخه اوره و دفع نیتروژن',    color: '#db2777' },
+};
+
+/* ============================================================
+   سوال‌ها — الگو:
+   Q('کلید مبحث', 'منبع', 'متن سوال',
+     ['گزینه الف','گزینه ب','گزینه ج','گزینه د'],   // برای تشریحی: []
+     1,                                            // گزینه صحیح از صفر (الف=0 … د=3)؛ برای تشریحی: null
+     'پاسخ تشریحی — می‌توانی از <b>پررنگ</b> و <br> استفاده کنی'),
+   ============================================================ */
+const Q = (topic, src, q, options, answer, explain) => ({ topic, src, q, options, answer, explain });
+const W = 'مجموعه ۲۵ سؤالی';
+
+const QUESTIONS = [
+/* ---------- مجموعه ۲۵ سؤالی (فایل Word) ---------- */
+Q('hazm', W, 'بیماری نقص ارثی SGLT1 روده دارد. یک بار شیر (لاکتوز) و بار دیگر عسل (گلوکز و فروکتوز) می‌خورد. کدام عبارت درست است؟',
+ ['لاکتاز کار نمی‌کند، پس لاکتوز اصلاً هضم نمی‌شود','از هر دو وعده فقط فروکتوز به‌خوبی جذب می‌شود؛ گلوکز و گالاکتوز در روده می‌مانند و علائم گوارشی می‌دهند','گالاکتوز جذب می‌شود چون سریع‌ترین سرعت جذب را دارد','فروکتوز هم جذب نمی‌شود چون انتقال آن به شیب سدیم وابسته است'], 1,
+ 'لاکتوز با لاکتاز به گلوکز و گالاکتوز هضم می‌شود؛ مشکل در <b>جذب</b> است، نه هضم (الف غلط). گلوکز و گالاکتوز هر دو با SGLT وارد انتروسیت می‌شوند، پس سرعت بالای جذب گالاکتوز هم کمکی نمی‌کند (ج غلط). فروکتوز با GLUT5 و انتشار تسهیل‌شده و بدون سدیم جذب می‌شود (د غلط). قندهای جذب‌نشده در روده می‌مانند و مثل کمبود لاکتاز مشکل گوارشی می‌دهند.'),
+Q('hazm', W, 'کدام گزینه درست است؟',
+ ['آمیلاز بزاق پیوند β(1→4) را می‌شکند','پنتوزها با انتشار تسهیل‌شده جذب می‌شوند','هر سه هگزوز (گلوکز، گالاکتوز، فروکتوز) با انتشار تسهیل‌شده از انتروسیت وارد خون می‌شوند','گالاکتوز کندترین سرعت جذب را دارد'], 2,
+ 'هر سه هگزوز با انتشار تسهیل‌شده از انتروسیت وارد خون می‌شوند.<br>الف: آمیلاز پیوند α(1→4) را می‌شکند؛ اگر β(1→4) را می‌شکست، سلولز هم هضم می‌شد.<br>ب: پنتوزها با انتشار ساده جذب می‌شوند.<br>د: گالاکتوز سریع‌ترین جذب را دارد و فروکتوز کندترین را.'),
+Q('glut', W, 'بعد از یک وعده‌ی پرکربوهیدرات در فرد دیابتی نوع ۱، برداشت گلوکز در کدام بافت بیشتر از بقیه مختل می‌شود؟',
+ ['مغز','RBC','عضله‌ی اسکلتی','کبد'], 2,
+ 'عضله‌ی اسکلتی و بافت چربی <b>GLUT4</b> دارند که به انسولین وابسته است. مغز، RBC، کبد و سلول β پانکراس برای ورود گلوکز به انسولین وابسته نیستند.'),
+Q('glut', W, 'دارویی مسیر پنتوز فسفات را در سلول‌های یک تومور بزرگ با محیط کم‌اکسیژن مهار می‌کند. کدام پیامد انتظار می‌رود؟',
+ ['ATP سلول به‌شدت کم می‌شود، چون در هیپوکسی پنتوز فسفات منبع اصلی ATP است','ساخت نوکلئوتید و تقسیم سلول مختل می‌شود، ولی گلیکولیز بی‌هوازی و تولید لاکتات ادامه می‌یابد','گلوکز-۶-فسفات ساخته نمی‌شود و گلیکولیز هم متوقف می‌شود','NADH کم می‌شود و شاتل مالات–آسپارتات از کار می‌افتد'], 1,
+ 'پنتوز فسفات گلوکز را اکسید می‌کند ولی <b>ATP نمی‌سازد</b>؛ کارش ساختن NADPH و قند ۵کربنه برای نوکلئوتیدهاست. به همین دلیل مهارش ایده‌ای برای مهار تقسیم سلول سرطانی است. تومور بزرگ انرژی‌اش را از گلیکولیز بی‌هوازی می‌گیرد، پس تولید لاکتات ادامه دارد. ج غلط است چون G6P با هگزوکیناز و قبل از این مسیر ساخته می‌شود. د مسیر را با NADH اشتباه گرفته است.'),
+Q('glyco', W, 'در گرسنگی، وقتی قند خون ۶۰ mg/dL است، کدام آنزیم هنوز گلوکز را در مغز فسفریله می‌کند و چرا؟',
+ ['گلوکوکیناز، چون Km آن بالاست','هگزوکیناز، چون Km آن پایین است','گلوکوکیناز، چون با G6P مهار نمی‌شود','هگزوکیناز، چون به انسولین وابسته است'], 1,
+ 'Km پایین یعنی تمایل زیاد به گلوکز، پس هگزوکیناز در غلظت پایین گلوکز هم کار می‌کند. گلوکوکیناز Km بالا دارد و فقط وقتی قند بالاست فعال است. ج خودش درست است ولی به سؤال جواب نمی‌دهد. د غلط است چون هگزوکیناز مستقل از انسولین است.'),
+Q('glyco', W, 'چرا در سلول β پانکراس، گلوکوکیناز (نه هگزوکیناز) حسگر قند خون و محرک ترشح انسولین است؟',
+ ['Km پایین دارد و حتی در قند خون پایین هم حداکثر سرعت را دارد','Km بالا دارد و با G6P مهار نمی‌شود، پس سرعتش همراه با بالا رفتن قند خون بالا می‌رود','با G6P مهار می‌شود و جلوی ورود اضافی گلوکز را می‌گیرد','فقط در حضور GLUT4 کار می‌کند'], 1,
+ 'حسگر باید با تغییر قند خون سرعتش تغییر کند. با Km بالا، گلوکوکیناز در محدوده‌ی قند طبیعی و بالا اشباع نمی‌شود و چون با G6P مهار نمی‌شود، با بالا رفتن قند مدام فعال‌تر می‌شود. الف ویژگی هگزوکیناز است؛ ج هم هگزوکیناز؛ د بی‌ربط است (سلول β با GLUT2 گلوکز می‌گیرد).'),
+Q('glyco', W, 'کدام مقایسه‌ی هگزوکیناز و گلوکوکیناز کاملاً درست است؟',
+ ['هگزوکیناز: Km بالا، مهار با G6P — گلوکوکیناز: Km پایین، فقط در کبد','هگزوکیناز: همه‌ی سلول‌ها، مهار با G6P، مستقل از انسولین — گلوکوکیناز: کبد و β پانکراس، Km بالا، وابسته به انسولین','هر دو با G6P مهار می‌شوند، ولی فقط گلوکوکیناز به Mg²⁺ نیاز دارد','گلوکوکیناز در بارداری فعال‌تر می‌شود و از دیابت بارداری جلوگیری می‌کند'], 1,
+ 'همه‌ی اجزای گزینه‌ی ب با جزوه می‌خواند. الف Km را برعکس گفته است. ج غلط است چون گلوکوکیناز با G6P مهار نمی‌شود. د برعکس است: گلوکوکیناز در بارداری سرکوب می‌شود و زمینه‌ی دیابت بارداری را فراهم می‌کند.'),
+Q('glyco', W, 'در فرد دیابتی، قند خون بعد از غذا دیر پایین می‌آید، ولی مغز هنوز گلوکز کافی برداشت می‌کند. بهترین توضیح کدام است؟',
+ ['گلوکوکیناز کبد وابسته به انسولین است و کم‌کار می‌شود؛ مغز با GLUT3 و هگزوکینازِ مستقل از انسولین گلوکز برمی‌دارد','هگزوکیناز مغز وابسته به انسولین است ولی Km پایین آن این کمبود را جبران می‌کند','کبد GLUT4 دارد و بدون انسولین اصلاً گلوکز واردش نمی‌شود','گلوکوکیناز کبد با G6P مهار می‌شود و برداشت کبدی کم می‌شود'], 0,
+ 'طبق جزوه گلوکوکیناز وابسته به انسولین است و در دیابت کم‌کار می‌شود، پس کبد قند بعد از غذا را خوب برنمی‌دارد. مغز هم ناقل (GLUT3) و هم آنزیم (هگزوکیناز) مستقل از انسولین دارد. ج غلط است چون کبد GLUT2 دارد و ورود گلوکز به آن مستقل از انسولین است؛ <b>تله همین‌جاست:</b> «ورود» مستقل است ولی «فسفریلاسیون» وابسته.'),
+Q('glyco', W, 'نمونه‌ی خونی چند ساعت بعد آزمایش می‌شود و قندش کاذباً پایین است. برای جلوگیری از این خطا چه ماده‌ای اضافه می‌شود و هدفش کدام آنزیم است؟',
+ ['فلوراید و انولاز','آرسنات و GAPDH','یدواستات و پیرووات کیناز','فلوراید و هگزوکیناز'], 0,
+ 'فلوراید انولاز (مرحله‌ی ۹) را مهار می‌کند و RBCهای داخل لوله دیگر گلوکز را مصرف نمی‌کنند.'),
+Q('glyco', W, 'درباره‌ی مسمومیت با آرسنات کدام عبارت درست است؟',
+ ['گلیکولیز ادامه دارد ولی تولید خالص ATP صفر می‌شود، چون ATP مرحله‌ی فسفوگلیسرات کیناز ساخته نمی‌شود','مثل جیوه، گلیکولیز را در مرحله‌ی GAPDH کاملاً و برگشت‌ناپذیر متوقف می‌کند','با اتصال به گروه SH جایگاه فعال GAPDH آن را مهار می‌کند','جای NAD⁺ را می‌گیرد، پس NADH تولید نمی‌شود'], 0,
+ 'آرسنات مهارکننده‌ی رقابتی است و جای Pi را می‌گیرد؛ محصولش ۱-آرسنو-۳-فسفوگلیسرات است که خودبه‌خود به ۳-فسفوگلیسرات تبدیل می‌شود و ATP مرحله‌ی ۷ ساخته نمی‌شود.<br><b>حساب:</b> ۲ ATP مصرف در آماده‌سازی و ۲ ATP در مرحله‌ی ۱۰، پس خالص صفر.<br>ب و ج ویژگی جیوه و یدواستات‌اند (مهار برگشت‌ناپذیر از طریق گروه SH). د غلط است چون GAPDH هنوز اکسید می‌کند و NADH ساخته می‌شود.'),
+Q('glyco', W, 'در RBC، انولاز با فلوراید مهار شده است. کدام عبارت درست است؟',
+ ['۲-فسفوگلیسرات انباشته می‌شود؛ ATP مرحله‌ی ۷ ساخته می‌شود ولی ATP مرحله‌ی ۱۰ نه، پس تولید خالص ATP صفر است','فسفوانول‌پیرووات انباشته می‌شود و هیچ ATPی ساخته نمی‌شود','۲-فسفوگلیسرات انباشته می‌شود و تولید خالص ATP منفی ۲ است','پیرووات انباشته می‌شود چون پیرووات کیناز هم مهار شده است'], 0,
+ 'انولاز ۲-فسفوگلیسرات را به PEP تبدیل می‌کند، پس با مهارش ۲-فسفوگلیسرات انباشته می‌شود و PEP ساخته نمی‌شود (ب و د غلط). مرحله‌ی ۷ قبل از انولاز است و ۲ ATP می‌دهد؛ این ۲ ATP مصرف آماده‌سازی را جبران می‌کند، پس خالص <b>صفر</b> است نه منفی (ج غلط). این سؤال همان منطق سؤال آرسنات را از طرف دیگر می‌پرسد.'),
+Q('glyco', W, 'کدام عبارت درباره‌ی متابولیسم گلوکز در RBC درست است؟',
+ ['چون O₂ زیادی حمل می‌کند، پیرووات را به استیل‌کوآ تبدیل می‌کند','تبدیل پیرووات به لاکتات لازم است تا NAD⁺ بازسازی شود و مرحله‌ی GAPDH ادامه پیدا کند','برای ورود گلوکز به انسولین نیاز دارد','NADH سیتوزولی آن با شاتل گلیسرول-۳-فسفات وارد میتوکندری می‌شود'], 1,
+ 'RBC میتوکندری ندارد، پس نه چرخه‌ی کربس دارد (الف غلط) و نه جایی برای شاتل (د غلط). تنها راه بازسازی NAD⁺ تبدیل پیرووات به لاکتات است؛ بدون آن GAPDH متوقف می‌شود. ج غلط است چون ورود گلوکز به RBC مستقل از انسولین است.'),
+Q('glyco', W, 'کدام عبارت درباره‌ی آلدولاز <b>نادرست</b> است؟',
+ ['فروکتوز ۱،۶-بیس‌فسفات را به DHAP و G3P می‌شکند','جزو لیازهاست','نوع B آن در کبد و کلیه است','واکنشش برگشت‌ناپذیر است و ΔG° منفی دارد'], 3,
+ 'واکنش آلدولاز <b>برگشت‌پذیر</b> است و ΔG° مثبت دارد. سه مرحله‌ی برگشت‌ناپذیر گلیکولیز ۱، ۳ و ۱۰ هستند.'),
+Q('glyco', W, 'فردی ۱۲ ساعت ناشتاست و گلوکاگون بالاست. پیرووات کیناز کبد در چه حالتی است و کبد بیشتر در چه جهتی کار می‌کند؟',
+ ['فسفریله و غیرفعال؛ گلوکونئوژنز غالب می‌شود','دفسفریله و فعال؛ گلیکولیز غالب می‌شود','فسفریله و فعال؛ هر دو مسیر هم‌زمان فعال‌اند','دفسفریله و غیرفعال؛ آلانین آن را فعال می‌کند'], 0,
+ 'گلوکاگون پیرووات کیناز را فسفریله و غیرفعال می‌کند و مسیر گلوکونئوژنز را فعال می‌کند؛ کبد در ناشتایی گلوکز می‌سازد، نه اینکه مصرف کند. ب حالت بعد از غذا (انسولین) است. ج غلط است چون فرم فسفریله غیرفعال است. د غلط است چون آلانین مهارکننده‌ی فرم L است.'),
+Q('glyco', W, 'در عضله‌ی در حال ورزش شدید، کدام تغییر PFK-1 را بیشتر از بقیه فعال می‌کند؟',
+ ['افزایش ATP','افزایش سیترات','افزایش AMP','کاهش فروکتوز-۶-فسفات'], 2,
+ 'در ورزش ATP مصرف می‌شود و AMP بالا می‌رود که نشانه‌ی کمبود انرژی است و PFK-1 را فعال می‌کند. ATP و سیترات مهارکننده‌اند.'),
+Q('glyco', W, 'کودکی آنمی همولیتیک دارد و نقص پیرووات کیناز در RBC او ثابت شده است. سطح 2,3-BPG در RBCهای او چه تغییری می‌کند و نتیجه‌اش چیست؟',
+ ['افزایش می‌یابد و O₂ راحت‌تر به بافت‌ها می‌رسد','کاهش می‌یابد و O₂ سخت‌تر به بافت‌ها می‌رسد','افزایش می‌یابد و تمایل Hb به O₂ بیشتر می‌شود','تغییری نمی‌کند'], 0,
+ 'وقتی پیرووات کیناز نقص دارد، مواد قبل از آن انباشته می‌شوند و 2,3-BPG بالا می‌رود. نتیجه کاهش تمایل Hb به O₂ و رسیدن راحت‌تر O₂ به بافت‌هاست. این استدلالی از جزوه است، نه جمله‌ی مستقیم آن.'),
+Q('glyco', W, 'در کبد، کدام ترکیب از شرایط بیشترین فعالیت را به پیرووات کیناز L می‌دهد؟',
+ ['انسولین بالا، F1,6BP بالا، ATP پایین','گلوکاگون بالا، آلانین بالا','انسولین بالا، ATP بالا، آلانین بالا','گلوکاگون بالا، F1,6BP بالا'], 0,
+ 'سه عامل هم‌جهت‌اند: انسولین فرم دفسفریله و فعال را زیاد می‌کند، F1,6BP فعال‌کننده‌ی پیشخور است، و ATP پایین یعنی مهاری در کار نیست. در بقیه‌ی گزینه‌ها دست‌کم یک عامل مهارکننده (گلوکاگون، ATP یا آلانین) هست.'),
+Q('shuttle', W, 'در شاتل گلیسرول-۳-فسفات، الکترون‌های NADH سیتوزولی به چه شکلی وارد زنجیره‌ی میتوکندری می‌شوند؟',
+ ['NADH در ماتریکس','FADH₂ از طریق mGPDH','مالات','آسپارتات'], 1,
+ 'cGPDH با NADH کار می‌کند و mGPDH با FAD؛ الکترون‌ها به شکل FADH₂ وارد زنجیره می‌شوند (با متن و شکل صفحه‌ی ۱۱ و ۱۲ جزوه می‌خواند).'),
+Q('shuttle', W, 'چرا شاتل مالات–آسپارتات انرژی بیشتری از شاتل گلیسرول-۳-فسفات می‌دهد؟',
+ ['از FAD استفاده می‌کند','در ماتریکس دوباره NADH ساخته می‌شود','به ناقل غشایی نیاز ندارد','خودش مستقیماً ATP می‌سازد'], 1,
+ 'در این شاتل مالات در ماتریکس دوباره NADH می‌سازد، در حالی که شاتل دیگر FADH₂ می‌دهد که انرژی کمتری دارد. الف ویژگی شاتل دیگر است.'),
+Q('shuttle', W, 'کدام ترتیب، چرخه‌ی شاتل مالات–آسپارتات را درست نشان می‌دهد؟',
+ ['OAA سیتوزولی با MDH1 و مصرف NADH مالات می‌شود ← مالات با SLC25A11 وارد میتوکندری می‌شود ← MDH2 آن را به OAA تبدیل و NADH می‌سازد ← GOT2 از OAA آسپارتات می‌سازد ← آسپارتات با SLC25A13 خارج می‌شود','NADH با SLC25A11 مستقیم وارد میتوکندری می‌شود و آسپارتات فقط نقش حامل دارد','مالات با SLC25A13 وارد و آسپارتات با SLC25A11 خارج می‌شود','OAA مستقیماً از غشای داخلی عبور می‌کند و به GOT نیازی نیست'], 0,
+ 'ترتیب کامل چرخه همین است. ب غلط است چون خود NADH از غشا عبور نمی‌کند؛ فقط الکترون‌هایش روی مالات سوار می‌شوند. ج ناقل‌ها را جابه‌جا گفته است. د غلط است چون OAA از غشای داخلی عبور نمی‌کند و دقیقاً به همین دلیل با GOT به آسپارتات تبدیل می‌شود.'),
+Q('shuttle', W, 'در کدام شاتل، دهیدروژناز سیتوپلاسمی و میتوکندریایی کوآنزیم متفاوت دارند و نتیجه‌ی آن چیست؟',
+ ['گلیسرول-۳-فسفات: cGPDH با NADH و mGPDH با FAD؛ انرژی کمتر','مالات–آسپارتات: MDH1 با NADH و MDH2 با FAD؛ انرژی کمتر','گلیسرول-۳-فسفات: هر دو آنزیم با NAD⁺؛ انرژی بیشتر','مالات–آسپارتات: GOT1 با FAD و GOT2 با NAD⁺'], 0,
+ 'جزوه صراحتاً می‌گوید تفاوت کوآنزیم سیتوپلاسمی و میتوکندریایی در شاتل گلیسرول-۳-فسفات است و نتیجه‌اش انرژی کمتر. در شاتل مالات–آسپارتات هر دو MDH با NAD کار می‌کنند (ب غلط) و GOTها ترانس‌آمینازند، نه دهیدروژناز (د غلط).'),
+Q('shuttle', W, 'اگر ناقل SLC25A13 در سلولی مهار شود، چه رخ می‌دهد؟',
+ ['آسپارتات به سیتوزول برنمی‌گردد، OAA سیتوزولی کم می‌شود و شاتل مالات–آسپارتات متوقف می‌شود؛ شاتل گلیسرول-۳-فسفات هنوز کار می‌کند','فقط ورود مالات به میتوکندری متوقف می‌شود و چرخه از مسیر دیگری کامل می‌شود','هر دو شاتل متوقف می‌شوند','NADH سیتوزولی به‌جای آن مستقیم وارد میتوکندری می‌شود'], 0,
+ 'بدون برگشت آسپارتات، GOT1 سوبسترایی برای ساخت OAA سیتوزولی ندارد و چرخه می‌شکند. شاتل گلیسرول-۳-فسفات به این ناقل نیازی ندارد، پس ج غلط است. ب غلط است چون ناقل مالات SLC25A11 است. د غلط است چون NADH هرگز مستقیم وارد میتوکندری نمی‌شود.'),
+Q('shuttle', W, 'در سلولی هوازی، هر دو شاتل مهار شده‌اند و لاکتات هم ساخته نمی‌شود. اولین مرحله‌ی گلیکولیز که متوقف می‌شود کدام است؟',
+ ['هگزوکیناز، چون G6P انباشته می‌شود','GAPDH (مرحله‌ی ۶)، چون NAD⁺ سیتوزولی تمام می‌شود','پیرووات کیناز، چون پیرووات انباشته می‌شود','انولاز، چون به NADH نیاز دارد'], 1,
+ 'سؤال ترکیبی شاتل و گلیکولیز: NAD⁺ سیتوزولی یا با شاتل بازسازی می‌شود یا با ساخت لاکتات. بدون هر دو، NAD⁺ تمام می‌شود و اولین مرحله‌ای که به آن نیاز دارد، یعنی GAPDH، متوقف می‌شود. انولاز به NADH نیازی ندارد (د غلط).'),
+Q('shuttle', W, 'فردی به ارتفاعات بالا رفته است. کدام گزینه سازگاری RBCهای او را کامل و درست توضیح می‌دهد؟',
+ ['افزایش 2,3-BPG از شانت لوبرینگ–راپاپورت، کاهش تمایل Hb به O₂ و آزادسازی بیشتر O₂ در بافت، به قیمت از دست رفتن ATP مرحله‌ی فسفوگلیسرات کیناز','افزایش 2,3-BPG و افزایش تمایل Hb به O₂ برای برداشت بهتر O₂ در ریه، بدون اثر بر ATP','افزایش فعالیت پنتوز فسفات و NADPH برای جبران کمبود O₂','فعال شدن شاتل مالات–آسپارتات در RBC و تولید ATP بیشتر'], 0,
+ 'کامل‌ترین گزینه: هم مسیر، هم جهت اثر روی Hb و هم هزینه‌ی ATP را درست گفته است. ب جهت را برعکس گفته و هزینه‌ی ATP را انکار می‌کند. ج مسیر را اشتباه گرفته است. د غلط است چون RBC میتوکندری ندارد.'),
+Q('shuttle', W, 'وقتی ۱،۳-بیس‌فسفوگلیسرات از شانت لوبرینگ–راپاپورت عبور می‌کند، چه اتفاقی می‌افتد؟',
+ ['یک ATP اضافه تولید می‌شود','ATP مرحله‌ی فسفوگلیسرات کیناز از دست می‌رود','NADH تولیدشده از بین می‌رود','یک NADH اضافه تولید می‌شود'], 1,
+ 'شانت مرحله‌ی فسفوگلیسرات کیناز را دور می‌زند، پس ATP آن مرحله ساخته نمی‌شود. NADH در مرحله‌ی ۶ و قبل از شانت ساخته شده و تغییری نمی‌کند.<br><b>نکته‌ی مشترک:</b> سؤال‌های آرسنات، فلوراید، نقص پیرووات کیناز، ارتفاع و همین سؤال با حساب ATP و جای مراحل حل می‌شوند؛ سؤال‌های RBC و توقف شاتل‌ها با منطق بازسازی NAD⁺.'),
+
+/* ---------- آزمون‌های سال‌های قبل + لیست صدرا (فایل PDF) ---------- */
+Q('glycogen', 'لیست صدرا', 'محصول مستقیم گلیکوژن فسفریلاز کدام است؟',
+ ['Glucose 6-phosphate','UTP-Glucose','UDP-Glucose','Glucose'], 0,
+ 'کلید: G6P.<br><b>نکته:</b> محصول واقعی فسفریلاز <b>Glucose 1-phosphate</b> است (که در گزینه‌ها نیست) و با فسفوگلوکوموتاز به G6P تبدیل می‌شود.'),
+Q('glycogen', '۱۴۰۰/۰۹ · ۱۴۰۳/۰۹ · تصویری ۱', 'عبارت صحیح درباره آنزیم‌های کاتابولیزه‌کننده گلیکوژن کدام است؟',
+ ['گلیکوژن فسفریلاز میتوکندریایی، آنزیم اصلی و محصولش Glu است','گلوکوزیداز میتوکندریایی، آنزیم اصلی و محصولش G1P است','گلوکوزیداز سیتوپلاسمی، آنزیم اصلی و محصولش G است','گلیکوژن فسفریلاز سیتوپلاسمی، آنزیم اصلی و محصولش G1P است'], 3,
+ 'گلیکوژن فسفریلاز آنزیم اصلی و <b>سیتوپلاسمی</b> تجزیه‌ی گلیکوژن است و با فسفرولیز پیوند α(1→4)، <b>گلوکز-۱-فسفات</b> آزاد می‌کند (نه گلوکز آزاد).'),
+Q('glycogen', '۱۴۰۲/۰۹ · ۱۴۰۳/۰۲', 'آنزیم اصلی در شکسته شدن لیزوزومی گلیکوژن کدام است؟',
+ ['Glucose 6-phosphatase','Glycogen phosphorylase','α-glucosidase','Amylo-(1→6)-glucosidase'], 2,
+ 'تجزیه‌ی لیزوزومی گلیکوژن با <b>α-گلوکوزیداز اسیدی (اسید مالتاز)</b> انجام می‌شود (نقص آن: بیماری پومپ).<br><b>نکته:</b> در کلید آزمون ۱۴۰۲/۰۹ گزینه‌ی Amylo-(1→6)-glucosidase تیک خورده بود؛ در ۱۴۰۳/۰۲ و طبق کتاب α-glucosidase درست است.'),
+Q('glycogen', '۱۴۰۰/۰۹ · ۱۴۰۲/۰۹ · ۱۴۰۳/۰۲ · تصویری ۱', 'عبارت صحیح درباره Limit Dextrin کدام است؟',
+ ['محصول حدواسط بیوسنتز گلیکوژن که گلیکوژن سنتاز بر آن بی‌اثر است','برای شاخه‌دار شدن گلیکوژن ضروری است','محصول حدواسط کاتابولیسم گلیکوژن که گلیکوژن فسفریلاز بر آن بی‌اثر است','برای شکستن پیوندهای ۱←۴ در مسیر کاتابولیسم گلیکوژن لازم است'], 2,
+ 'فسفریلاز زنجیره‌ها را تا حدود ۴ واحد مانده به نقطه‌ی انشعاب کوتاه می‌کند و آنجا متوقف می‌شود. ساختار باقی‌مانده <b>لیمیت دکسترین</b> است و ادامه‌ی تجزیه به آنزیم شاخه‌شکن (debranching) نیاز دارد.'),
+Q('glycogen', '۱۴۰۰/۰۹ · ۱۴۰۳/۰۹ · تصویری ۱', 'کدام عبارت درباره گلیکوژنین صحیح است؟',
+ ['برای ایجاد شاخه در ساختمان گلیکوژن ضروری است','در شکستن پیوندهای گلیکوزیدی ۱←۶ شرکت دارد','اسید آمینه تیروزین نمی‌تواند در ساختمان آن شرکت کند','پرایمر برای شروع سنتز گلیکوژن است'], 3,
+ 'گلیکوژنین پروتئینی است که با گلیکوزیله کردن تیروزین خودش، زنجیره‌ی کوتاه اولیه (<b>پرایمر</b>) را برای گلیکوژن سنتاز می‌سازد. شاخه‌سازی کار آنزیم branching است.'),
+Q('glycogen', '۱۴۰۴/۰۹', 'اولین پیوند گلیکوژنین با UDP-glucose چگونه است؟',
+ ['توسط گروه OH تیروزین با پیوند گلیکوزیدی','توسط گروه OH تیروزین با پیوند پپتیدی','توسط گروه NH3 تیروزین با پیوند پپتیدی','توسط گروه NH3 تیروزین با پیوند گلیکوزیدی'], 0,
+ 'اولین گلوکز از UDP-گلوکز به گروه <b>OH</b> زنجیره‌ی جانبی تیروزین گلیکوژنین با پیوند <b>O-گلیکوزیدی</b> وصل می‌شود.'),
+Q('glycogen', 'لیست صدرا', 'گلوکز به کدام اسید آمینه گلیکوژنین وصل می‌شود؟', [], null,
+ 'پاسخ: <b>تیروزین (Tyr)</b> — از طریق OH فنولی آن با پیوند O-گلیکوزیدی.'),
+Q('glycogen', 'لیست صدرا', 'آنزیم اصلی بیوسنتز گلیکوژن کدام است؟', [], null,
+ 'پاسخ: <b>گلیکوژن سنتاز</b> در سیتوزول (کبد) — پیوندهای α(1→4) را با استفاده از UDP-گلوکز می‌سازد و آنزیم تنظیمی گلیکوژنز است.'),
+Q('glycogen', 'تصویری ۲', 'در سنتز گلیکوژن، فرم فعال گلوکز کدام است؟',
+ ['Glucose 6-phosphate','Glucose 1-phosphate','UDP-Glucose','ADP-Glucose'], 2,
+ '<b>UDP-گلوکز</b> شکل فعال گلوکز برای سنتز گلیکوژن است. (ADP-گلوکز در گیاهان برای سنتز نشاسته به کار می‌رود.)'),
+Q('glycogen', '۱۴۰۲/۰۹ · ۱۴۰۳/۰۲', 'آنزیم UDP-glucose pyrophosphorylase (UGP) در بیوسنتز کدام مولکول شرکت می‌کند؟',
+ ['UDPG','UDPG1P','UDPG6P','UDPG-1,6DP'], 0,
+ 'UGP واکنش UTP + G1P → <b>UDP-گلوکز (UDPG)</b> + PPi را کاتالیز می‌کند؛ هیدرولیز PPi واکنش را عملاً برگشت‌ناپذیر می‌کند.'),
+Q('glycogen', '۱۴۰۴/۰۹', 'آنزیم‌های A: UGP و B: UTP–glucose-1-phosphate uridylyltransferase در سنتز کدام مولکول‌ها شرکت می‌کنند؟',
+ ['A: UDPG ، B: UDPG1P','A: UDPG1P ، B: UDPG6P','A: UDPG ، B: UDPG','A: UDPG1P ، B: UDPG1P'], 2,
+ 'این دو، <b>دو نام یک آنزیم</b>‌اند؛ پس محصول هر دو UDPG است.'),
+Q('glycogen', '۱۴۰۳/۰۹', 'نام آنزیمی که واکنش UTP + Glucose-1-P → UDP-glucose + PPi را کاتالیز می‌کند؟',
+ ['UTP-glucose-1-phosphate uridylyltransferase','UTP-glucose pyrophosphorylase','UDP-glucose uridylyltransferase','UTP-glucose-1-phosphate pyrophosphorylase'], 0,
+ 'نام سیستماتیک: <b>UTP–گلوکز-۱-فسفات یوریدیل‌ترانسفراز</b> (همان UDP-گلوکز پیروفسفوریلاز).<br><b>نکته:</b> تصویر واکنش در فایل نبود؛ واکنش از روی محتوای سؤال نوشته شده.'),
+Q('glycogen', '۱۴۰۰/۰۹ · تصویری ۱', 'عبارت صحیح درباره محل انجام Glycogenesis و Glycogenolysis؟',
+ ['هر دو در میتوکندری','گلیکوژنز در سیتوپلاسم و گلیکوژنولیز در میتوکندری','هر دو در سیتوپلاسم','گلیکوژنولیز در سیتوپلاسم و گلیکوژنز در میتوکندری'], 2,
+ 'هر دو مسیر سنتز و تجزیه‌ی گلیکوژن در <b>سیتوپلاسم</b> انجام می‌شوند (به‌جز مسیر فرعی لیزوزومی).'),
+Q('glycogen', 'تصویری ۲', 'بیماری هرس (Hers) ناشی از نقص کدام آنزیم است؟',
+ ['Debranching enzyme','Liver phosphorylase','Glucose-6-phosphatase','Branching enzyme'], 1,
+ 'هرس = GSD نوع VI = نقص <b>فسفریلاز کبدی</b>.<br>گزینه‌های دیگر: شاخه‌شکن ← کوری (III) | G6Pase ← فون ژیرکه (I) | شاخه‌ساز ← اندرسن (IV)'),
+Q('glycogen', 'لیست صدرا', 'کدام یک دارای گلوکز-۶-فسفاتاز است؟',
+ ['کبد','ماهیچه','کبد و مغز','ماهیچه و مغز'], 0,
+ 'گلوکز-۶-فسفاتاز در کبد هست، پس کبد می‌تواند گلوکز آزاد به خون بدهد. عضله این آنزیم را ندارد و گلیکوژنش فقط برای مصرف خودش است.'),
+Q('glycogen', '۱۴۰۴/۰۹', 'آنزیم گلوکز-۶-فسفاتاز در کدام سلول‌ها فعال است؟',
+ ['کبد و روده','کلیه و مغز','عضله و کبد','عضله و مغز'], 0,
+ 'کلید: <b>کبد و روده</b>. کلیه هم این آنزیم را دارد، ولی در گزینه‌ی ب همراه مغز آمده که نادرست است. عضله و مغز گلوکز-۶-فسفاتاز ندارند.'),
+Q('glycogen', '۱۴۰۳/۰۹', 'محصول آنزیم گلوکز-۶-فسفاتاز کدام است؟',
+ ['Glucose','Glucose 6-phosphate','Glucose 1-phosphate','Glucose 1,6-bisphosphate'], 0,
+ 'گلوکز-۶-فسفاتاز فسفات را از G6P جدا می‌کند و <b>گلوکز آزاد</b> می‌دهد؛ مرحله‌ی آخر گلوکونئوژنز و گلیکوژنولیز کبدی.'),
+
+Q('glyco', '۱۴۰۳/۰۹', 'در مسیر گلیکولیز سنتز ATP توسط کدام آنزیم کاتالیز می‌شود؟',
+ ['Hexokinase','Phosphofructokinase','Enolase','Phosphoglycerate kinase'], 3,
+ '<b>فسفوگلیسرات کیناز</b> (مرحله‌ی ۷) از ۱،۳-بیس‌فسفوگلیسرات ATP می‌سازد. هگزوکیناز و PFK ATP مصرف می‌کنند و انولاز ATP تولید نمی‌کند.'),
+Q('glyco', 'لیست صدرا', 'فسفوگلیسرات کیناز در ساخت کدام نقش دارد؟', [], null,
+ 'پاسخ: <b>ATP</b> — از ۱،۳-بیس‌فسفوگلیسرات با فسفوریلاسیون در سطح سوبسترا.'),
+Q('glyco', '۱۴۰۰/۰۹ · تصویری ۱', 'در کدام واکنش ATP تولید یا مصرف نمی‌شود؟',
+ ['گلوکز-۶-فسفات ← فروکتوز-۶-فسفات','گلوکز ← گلوکز-۶-فسفات','فسفوانول‌پیروات ← پیروات','فروکتوز-۶-فسفات ← فروکتوز-۱،۶-بیس‌فسفات'], 0,
+ 'فسفوگلوکوایزومراز فقط G6P را به F6P ایزومریزه می‌کند. بقیه: هگزوکیناز (مصرف)، پیروات کیناز (تولید)، PFK-1 (مصرف).'),
+Q('glyco', '۱۴۰۲/۰۹', 'عبارت صحیح درباره آنزیم آلدولاز؟',
+ ['موجب فسفوریلاسیون اکسیداتیو کربن ۱ فروکتوز می‌شود','تبدیل فروکتوز-۱،۶-دی‌فسفات به دو مولکول آلدئیدیِ فسفریله و کتونیِ فسفریله را کاتالیز می‌کند','فروکتوز-۶-فسفات را به DHAP و گلیسرآلدئید تبدیل می‌کند','فروکتوز-۱-فسفات را به گلیسرآلدئید فسفات و دی‌هیدروکسی استون تبدیل می‌کند'], 1,
+ 'آلدولاز فروکتوز-۱،۶-بیس‌فسفات را به <b>گلیسرآلدئید-۳-فسفات</b> (آلدئیدی) و <b>دی‌هیدروکسی‌استون فسفات</b> (کتونی) می‌شکند؛ هر دو فسفریله‌اند.'),
+Q('glyco', 'تصویری ۲', 'تنظیم‌کننده آلوستریک آنزیم فسفوفروکتوکیناز I کدام است؟',
+ ['Citrate','NADH','Iodoacetamide','Glucose-6-phosphate'], 0,
+ '<b>سیترات</b> (و ATP) مهارکننده‌ی آلوستریک PFK-1 است؛ AMP و فروکتوز-۲،۶-بیس‌فسفات فعال‌کننده‌اند. یدواستامید مهارکننده‌ی GAPDH است.'),
+Q('glyco', '۱۴۰۲/۰۹', 'تعداد مولکول اکسیژن لازم برای تبدیل یک گلوکز به ۲ پیروات در گلیکولیز؟',
+ ['صفر (۰)','۱','۲','۴'], 0,
+ 'گلیکولیز به اکسیژن نیاز ندارد.<br><b>نکته:</b> گزینه‌ی ۱ در فایل خالی چاپ شده بود؛ همان «صفر» است.'),
+Q('glyco', '۱۴۰۲/۰۹ · ۱۴۰۳/۰۲', 'کدام مولکول در مسیر گلیکولیز بیوسنتز می‌شود؟',
+ ['2,3-Diphosphoglycerate','6-Phosphogluconate','Isocitrate','Glucuronic acid'], 0,
+ '<b>۲،۳-BPG</b> در شانت لوبرینگ–راپاپورت ساخته می‌شود که شاخه‌ای از گلیکولیز است. ۶-فسفوگلوکونات ← پنتوز فسفات | ایزوسیترات ← کربس | گلوکورونیک اسید ← مسیر اورونیک اسید'),
+Q('glyco', '۱۴۰۰/۰۹ · تصویری ۱', 'ترکیب 2,3-DPG در کدام مسیر متابولیکی سنتز می‌شود؟',
+ ['هگزوز مونوفسفات','گلیکولیز','گلوکونئوژنز','چرخه کربس'], 1,
+ '۲،۳-DPG از ۱،۳-بیس‌فسفوگلیسرات (حدواسط <b>گلیکولیز</b>) با بیس‌فسفوگلیسرات موتاز ساخته می‌شود؛ مهم در RBC.'),
+Q('glyco', 'لیست صدرا', 'در تبدیل ۱،۳-بیس‌فسفوگلیسرات به ۲،۳-بیس‌فسفوگلیسرات کدام در تأمین انرژی نقش دارد؟',
+ ['ATP','NADH2','FADH2','نیاز به انرژی ندارد'], 3,
+ 'بیس‌فسفوگلیسرات موتاز فسفات را درون مولکول جابه‌جا می‌کند و <b>به انرژی نیاز ندارد</b>.<br><b>نکته:</b> در لیست، NADH2 هم تیک داشت؛ پاسخ درست «نیاز به انرژی ندارد» است.'),
+Q('glyco', 'تصویری ۲', 'گلوکاگون کدام مسیر را مهار می‌کند؟',
+ ['لیپولیز','گلوکونئوژنز','گلیکولیز','گلیکوژنولیز'], 2,
+ 'گلوکاگون با فسفریله کردن پیروات کیناز و کم کردن فروکتوز-۲،۶-بیس‌فسفات، <b>گلیکولیز</b> کبدی را مهار می‌کند؛ سه مسیر دیگر را فعال می‌کند.'),
+
+Q('gng', '۱۴۰۰/۰۹ · ۱۴۰۳/۰۹ · تصویری ۱', 'آنزیم اصلی تنظیمی گلوکونئوژنز کدام است؟',
+ ['Hexokinase','Glucokinase','Phosphoenolpyruvate carboxykinase (PEPCK)','Pyruvate kinase'], 2,
+ 'کلید: <b>PEPCK</b>. سه گزینه‌ی دیگر آنزیم‌های گلیکولیزند.'),
+Q('gng', 'لیست صدرا', 'سوبسترای فسفوانول‌پیروات کربوکسی‌کیناز (PEPCK) کدام است؟', [], null,
+ 'پاسخ: <b>اگزالواستات</b> — PEPCK با مصرف GTP آن را به فسفوانول‌پیروات + CO₂ تبدیل می‌کند.'),
+Q('gng', '۱۴۰۲/۰۹ · ۱۴۰۳/۰۲', 'بهترین پاسخ درباره آنزیم پیروات کربوکسیلاز؟',
+ ['پیروات ← اگزالواستات در سیتوپلاسم عضله','اگزالواستات ← پیروات در میتوکندری عضله','پیروات ← اگزالواستات در میتوکندری کبد','اگزالواستات ← پیروات در سیتوپلاسم کبد'], 2,
+ 'پیروات کربوکسیلاز <b>میتوکندریایی</b> و وابسته به بیوتین است، با استیل‌کوآ فعال می‌شود و پیروات را به اگزالواستات تبدیل می‌کند؛ برای گلوکونئوژنز در <b>کبد</b>.'),
+Q('gng', 'لیست صدرا', 'کدام یک در گلوکونئوژنز شرکت نمی‌کند؟',
+ ['استیل کوآ','لاکتات','پیروات','آلانین'], 0,
+ 'استیل‌کوآ با واکنش برگشت‌ناپذیر PDH ساخته می‌شود و نمی‌تواند به پیروات برگردد، پس در انسان پیش‌ساز گلوکز نیست. لاکتات، پیروات و آلانین سوبسترای گلوکونئوژنزند.'),
+Q('gng', '۱۴۰۴/۰۹', 'کدام ترکیب می‌تواند مستقیماً سوبسترای لازم برای گلوکونئوژنز باشد؟',
+ ['Acetyl-CoA','Lactate','Citrate','Fumarate'], 1,
+ '<b>لاکتات</b> با LDH به پیروات تبدیل می‌شود و مستقیم وارد گلوکونئوژنز می‌شود. استیل‌کوآ پیش‌ساز گلوکز نیست.'),
+Q('gng', 'تصویری ۲', 'در گلوکونئوژنز، لاکتات برای تبدیل به گلوکز ابتدا به کدام حدواسط تبدیل می‌شود؟',
+ ['پیروات','اگزالواستات','مالات','گلوکز-۶-فسفات'], 0,
+ 'LDH لاکتات را به <b>پیروات</b> اکسید می‌کند (و NADH می‌سازد)؛ بعد پیروات کربوکسیلاز آن را به اگزالواستات می‌برد.'),
+Q('gng', '۱۴۰۴/۰۹', 'کدام راه متابولیکی در تبدیل اسید لاکتیک به گلوکز دخالت دارد؟',
+ ['چرخه کربس','چرخه آلانین','چرخه کوری','گلیکولیز'], 2,
+ '<b>چرخه‌ی کوری:</b> لاکتات عضله و RBC به کبد می‌رود، به گلوکز تبدیل می‌شود و دوباره به بافت‌ها برمی‌گردد. چرخه‌ی گلوکز–آلانین با آلانین کار می‌کند.'),
+
+Q('krebs', '۱۴۰۲/۰۹', 'کدام یک مهارکننده آنزیم پیروات دهیدروژناز نیست؟',
+ ['NADH','FMN','Acetyl CoA','ATP'], 1,
+ 'PDH با محصولاتش (استیل‌کوآ و NADH) و ATP مهار می‌شود. <b>FMN</b> نقشی در تنظیم آن ندارد.'),
+Q('krebs', 'تصویری ۲', 'فرم کوآنزیمی کدام ویتامین در کمپلکس پیروات دهیدروژناز شرکت ندارد؟',
+ ['B1','B2','B5','B6'], 3,
+ 'کوآنزیم‌های PDH: TPP (B1)، FAD (B2)، NAD⁺ (B3)، CoA (B5) و لیپوئیک اسید. <b>PLP (B6)</b> شرکت ندارد.'),
+Q('krebs', '۱۴۰۲/۰۹ · ۱۴۰۳/۰۲ · ۱۴۰۴/۰۹', 'محصول اثر آنزیم α-ketoglutarate dehydrogenase بر سوبسترای α-ketoglutarate؟',
+ ['Succinyl-CoA','Oxalosuccinate','Citryl-CoA','Cis-Aconitate'], 0,
+ 'α-KGDH مثل PDH دکربوکسیلاسیون اکسیداتیو انجام می‌دهد: α-کتوگلوتارات + CoA + NAD⁺ → <b>سوکسینیل‌کوآ</b> + CO₂ + NADH'),
+Q('krebs', '۱۴۰۰/۰۹ · ۱۴۰۳/۰۹ · تصویری ۱', 'در چرخه کربس عمده‌ترین آنزیم تنظیمی کدام است؟',
+ ['Aconitase','Isocitrate dehydrogenase','Citrate synthase','Fumarase'], 1,
+ '<b>ایزوسیترات دهیدروژناز</b> با ADP و Ca²⁺ فعال و با ATP و NADH مهار می‌شود.'),
+Q('krebs', '۱۴۰۳/۰۹ · لیست صدرا', 'کدام آنزیم در چرخه کربس می‌تواند توسط ATP مهار شود؟',
+ ['Aconitase','Isocitrate dehydrogenase','Lactate dehydrogenase','Fumarase'], 1,
+ 'ATP مهارکننده‌ی آلوستریک <b>ایزوسیترات دهیدروژناز</b> است. LDH اصلاً آنزیم چرخه‌ی کربس نیست.'),
+Q('krebs', '۱۴۰۴/۰۹', 'کدام مولکول واسط چرخه کربس نیست؟',
+ ['Oxaloacetate','Succinate','Mevalonate','Malate'], 2,
+ '<b>موالونات</b> حدواسط سنتز کلسترول است (محصول HMG-CoA ردوکتاز)، نه چرخه‌ی کربس.'),
+Q('krebs', '۱۴۰۰/۰۹ · تصویری ۱', 'در کدام سلول متابولیسم گلوکز به چرخه کربس منتهی نمی‌شود؟',
+ ['سلول‌های کبدی','سلول‌های کلیه','گلبول قرمز','سلول‌های مغزی'], 2,
+ '<b>گلبول قرمز</b> میتوکندری ندارد، پس گلوکز فقط تا لاکتات می‌رود و وارد کربس نمی‌شود.'),
+Q('krebs', '۱۴۰۳/۰۹', 'در کدام سلول متابولیسم گلوکز به چرخه کربس منتهی نمی‌شود؟ (نسخه دیگر)',
+ ['سلول‌های کبدی','سلول‌های کلیه','سلول‌های عضلانی','سلول‌های مغزی'], 2,
+ 'کلید: <b>سلول عضلانی</b>.<br><b>نکته:</b> در این نسخه گلبول قرمز جزو گزینه‌ها نبود و کلید آزمون «سلول عضلانی» را زده است.'),
+Q('krebs', 'تصویری ۲', 'با فرض بازده NADH و FADH2 در زنجیره تنفسی، در یک دور چرخه کربس چند ATP تولید می‌شود؟',
+ ['3','8','10','12'], 2,
+ 'هر دور: ۳ NADH × ۲٫۵ = ۷٫۵ + ۱ FADH₂ × ۱٫۵ = ۱٫۵ + ۱ GTP = <b>۱۰</b>.<br><b>نکته:</b> تیک دستی (تصحیح) روی ۱۰ بود؛ اگر ۳ و ۲ فرض شود جواب ۱۲ است. صورت کامل سؤال در عکس بریده شده.'),
+
+Q('transam', '۱۴۰۴/۰۹', 'در واکنش‌های آمینوترانسفراز وجود کدام ویتامین به عنوان کوفاکتور ضروری است؟',
+ ['Biotin','Pyridoxal phosphate','Tetrahydrofolate','Thiamine'], 1,
+ 'همه‌ی آمینوترانسفرازها به <b>پیریدوکسال فسفات</b> (فرم فعال B6) نیاز دارند.'),
+Q('transam', 'تصویری ۲', 'کوآنزیم آنزیمِ واکنش «آلانین + α-کتوگلوتارات ← پیروات + گلوتامات» کدام است؟',
+ ['TPP','PLP','NAD⁺','FAD'], 1,
+ 'این واکنش ALT است که مثل همه‌ی ترانس‌آمینازها کوآنزیمش <b>PLP</b> است.'),
+Q('transam', '۱۴۰۰/۰۹', 'کدام عبارت درباره آنزیم‌های ترانس‌آمیناز صحیح است؟',
+ ['برای فعالیت به ویتامین B1 نیاز دارند','واکنش‌های برگشت‌پذیر را کاتالیز می‌کنند','ترانس‌آمینازها بر اسید آمینه Cys بی‌اثرند','محصول ترانس‌آمیناز بر Tyr، گلی‌اکسیلات است'], 1,
+ 'ترانس‌آمینازها <b>برگشت‌پذیرند</b>؛ برای همین هم در تجزیه و هم در سنتز آمینواسیدها نقش دارند. کوفاکتورشان B6 است نه B1.'),
+Q('transam', '۱۴۰۳/۰۲', 'کدام عبارت درباره ترانس‌آمیناسیون اسیدهای آمینه صحیح نیست؟',
+ ['Pyruvate → Alanine','Oxaloacetate → Aspartate','Mercaptopyruvate → Cysteine','Glyoxylate pyruvate → Tyrosine'], 3,
+ 'سه گزینه‌ی دیگر جفت‌های درست ترانس‌آمیناسیون‌اند (پیروات/آلانین، OAA/آسپارتات، مرکاپتوپیروات/سیستئین). جفت کتواسیدی تیروزین p-هیدروکسی‌فنیل‌پیروات است.'),
+Q('transam', 'تصویری ۱', 'کدام واکنش با ترانس‌آمیناسیون اسیدهای آمینه مرتبط نیست؟',
+ ['Pyruvate → Alanine','Phenylalanine → Hydroxyphenylalanine','Oxaloacetate → Aspartate','Cysteine → Mercaptopyruvate'], 1,
+ 'تبدیل فنیل‌آلانین به تیروزین (هیدروکسی‌فنیل‌آلانین) <b>هیدروکسیلاسیون</b> با فنیل‌آلانین هیدروکسیلاز است، نه ترانس‌آمیناسیون.'),
+Q('transam', '۱۴۰۲/۰۹', 'کدام آنزیم برای فعالیت به ویتامین B6 (PLP) نیاز ندارد؟',
+ ['Alanine aminotransferase','Serum glutamate oxaloacetate transaminase','Threonine dehydratase','Prolyl hydroxylase'], 3,
+ '<b>پرولیل هیدروکسیلاز</b> به ویتامین C، Fe²⁺ و α-کتوگلوتارات نیاز دارد. ALT، AST (SGOT) و ترئونین دهیدراتاز وابسته به PLP‌اند.'),
+Q('transam', '۱۴۰۲/۰۹', 'کدام اسید آمینه نمی‌تواند برای دآمیناسیون از ترانس‌آمیناسیون استفاده کند؟',
+ ['Pro','Cys','Gly','Tyr'], 0,
+ 'لیزین، ترئونین و <b>پرولین</b> (و هیدروکسی‌پرولین) ترانس‌آمیناسیون نمی‌شوند.'),
+Q('transam', 'تصویری ۲', 'در بیوسنتز اسیدهای آمینه کدام آنزیم‌ها نقش دارند؟',
+ ['گلوتامات دهیدروژناز + گلوتامات سنتتاز + آمینوترانسفرازها','گلوتامات سنتتاز + آمینوترانسفرازها','گلوتاماز + آمینوترانسفرازها','گلوتاماز + آرژیناز'], 0,
+ 'گلوتامات دهیدروژناز آمونیاک را روی α-کتوگلوتارات می‌نشاند، سنتتاز گلوتامین/گلوتامات می‌سازد و آمینوترانسفرازها گروه آمین را بین آمینواسیدها پخش می‌کنند. گلوتاماز و آرژیناز آنزیم‌های تجزیه‌ای‌اند.'),
+Q('transam', 'تصویری ۲', 'در تبدیل فنیل‌آلانین به تیروزین کدام آنزیم‌ها شرکت دارند؟',
+ ['تیروزین هیدروکسیلاز و دوپا هیدروکسیلاز','فنیل‌آلانین هیدروکسیلاز و دی‌هیدروبیوپترین ردوکتاز','فنیل‌آلانین هیدروکسیلاز و تتراهیدروبیوپترین ردوکتاز','فنیل‌آلانین هیدروکسیلاز و تیروزین اکسیداز'], 1,
+ 'فنیل‌آلانین هیدروکسیلاز با BH₄ فنیل‌آلانین را به تیروزین تبدیل می‌کند و BH₄ به دی‌هیدروبیوپترین اکسید می‌شود؛ <b>دی‌هیدروبیوپترین ردوکتاز</b> با NADH آن را دوباره BH₄ می‌کند.'),
+
+Q('deam', 'لیست صدرا', 'کدام اسید آمینه در دآمیناسیون اکسیداتیو نقش ندارد؟', [], null,
+ 'پاسخ (طبق لیست): <b>پرولین (Pro)</b>.'),
+Q('deam', '۱۴۰۳/۰۹', 'در واکنش آنزیم L-glutamate dehydrogenase (GDH)، به جای «؟» کدام محصول را باید نوشت؟',
+ ['HCl','NH₄⁺','Pi','HCO₃⁻'], 1,
+ 'GDH: گلوتامات + NAD(P)⁺ + H₂O → α-کتوگلوتارات + <b>NH₄⁺</b> + NAD(P)H'),
+Q('deam', '۱۴۰۰/۰۹', 'محصول اثر آنزیم GDH بر گلوتامات کدام است؟',
+ ['Isocitrate','Oxaloacetate','α-Ketoglutarate','α-Oxobutyrate'], 2,
+ 'دآمیناسیون اکسیداتیو گلوتامات با GDH، <b>α-کتوگلوتارات</b> و NH₄⁺ می‌دهد.'),
+Q('deam', 'تصویری ۱', 'در واکنش گلوتامیناز (? + Glutamine + H2O → Glutamate) به جای «؟» چه باید نوشت؟',
+ ['HCl','Pi','NH₄⁺','HCO₃⁻'], 2,
+ 'گلوتامیناز گروه آمید گلوتامین را هیدرولیز می‌کند: گلوتامین + H₂O → گلوتامات + <b>NH₄⁺</b> (مهم در کلیه برای دفع اسید).'),
+Q('deam', '۱۴۰۰/۰۹', 'دآمیناسیون غیراکسیداتیو درباره کدام اسیدهای آمینه امکان‌پذیر است؟',
+ ['Thr, Ala','Ser, Thr','Phe, Ala','Ala, Ser'], 1,
+ '<b>سرین و ترئونین</b> (آمینواسیدهای هیدروکسی‌دار) با دهیدراتازهای وابسته به PLP بدون اکسیداسیون دآمینه می‌شوند: سرین ← پیروات، ترئونین ← α-کتوبوتیرات.'),
+Q('deam', '۱۴۰۳/۰۲', 'دآمیناسیون غیراکسیداتیو درباره کدام اسیدهای آمینه امکان‌پذیر است؟ (نسخه دیگر)',
+ ['Ser, Thr','Pro, Arg','Val, Ser, Gly','Cys, Ala, Asp'], 0,
+ 'همان نکته: <b>Ser و Thr</b> با دهیدراتاز دآمینه می‌شوند.'),
+Q('deam', 'تصویری ۱', 'دآمیناسیون غیراکسیداتیو درباره کدام اسید آمینه امکان‌پذیر است؟',
+ ['Phe','Ser','Ala','Arg'], 1,
+ '<b>سرین</b> با سرین دهیدراتاز به پیروات + NH₄⁺ تبدیل می‌شود.'),
+Q('deam', '۱۴۰۴/۰۹', 'اسید آمینه ترئونین در دآمیناسیون غیراکسیداتیو کدام مولکول را تولید می‌کند؟',
+ ['α-Oxobutyrate','Pyruvate','Threonine','α-Ketoglutarate'], 0,
+ 'ترئونین دهیدراتاز ترئونین را به <b>α-کتوبوتیرات (α-اکسوبوتیرات)</b> + NH₄⁺ تبدیل می‌کند.'),
+
+Q('urea', '۱۴۰۰/۰۹', 'محل انجام چرخه اوره در سلول کدام است؟',
+ ['سیتوپلاسم و لیزوزوم‌ها','میتوکندری و رتیکولوم آندوپلاسمیک','گلژی و میتوکندری','سیتوپلاسم و میتوکندری'], 3,
+ 'دو مرحله‌ی اول (CPS-I و OTC) در <b>میتوکندری</b> و سه مرحله‌ی بعد در <b>سیتوپلاسم</b> سلول کبدی انجام می‌شوند.'),
+Q('urea', '۱۴۰۳/۰۹', 'عبارت صحیح درباره انرژی مصرفی چرخه اوره؟',
+ ['۳ پیوند پرانرژی و ۳ مول ATP','۴ پیوند پرانرژی و ۳ مول ATP','۴ پیوند پرانرژی و ۴ مول ATP','۳ پیوند پرانرژی و ۴ مول ATP'], 1,
+ '۲ ATP در CPS-I (۲ پیوند) + ۱ ATP ← AMP + PPi در آرژینینوسوکسینات سنتتاز (۲ پیوند) = <b>۳ مول ATP و ۴ پیوند پرانرژی</b>.'),
+Q('urea', '۱۴۰۳/۰۹', 'کدام مولکول توانایی ورود به داخل میتوکندری را دارد؟',
+ ['Ornithine','Argininosuccinate','Aspartate','Carbamoyl phosphate'], 0,
+ '<b>اورنیتین</b> با ناقل اورنیتین/سیترولین وارد میتوکندری می‌شود و در عوض سیترولین خارج می‌شود.'),
+Q('urea', '۱۴۰۴/۰۹', 'کدام مولکول در چرخه اوره توانایی ورود از سیتوپلاسم به میتوکندری را دارد؟',
+ ['Aspartate','Arginine','Citrulline','Ornithine'], 3,
+ '<b>اورنیتین</b> وارد و سیترولین خارج می‌شود (ناقل مشترک).'),
+Q('urea', 'لیست صدرا', 'کدام ماده توانایی خروج از میتوکندری را دارد؟', [], null,
+ 'پاسخ: <b>سیترولین</b> — محصول OTC در میتوکندری که با همان ناقل در ازای اورنیتین به سیتوپلاسم می‌رود.'),
+Q('urea', 'لیست صدرا', 'محصول واکنش ornithine transcarbamoylase چیست؟', [], null,
+ 'پاسخ: <b>سیترولین</b> (اورنیتین + کربامویل فسفات).<br><b>نکته:</b> در لیست کنار این سؤال نوشته شده بود «سؤالی که قراره حذف شه».'),
+Q('urea', 'تصویری ۱', 'سوبستراهای آنزیم آرژینینوسوکسینات سنتاز کدام است؟',
+ ['Citrulline + Aspartate','Fumarate + Carbamoyl phosphate','Ornithine + L-Arginine','ATP + HCO3− + Argininosuccinate'], 0,
+ 'آرژینینوسوکسینات سنتتاز <b>سیترولین + آسپارتات</b> را با مصرف ATP (به AMP + PPi) به آرژینینوسوکسینات تبدیل می‌کند؛ آسپارتات نیتروژن دوم اوره را می‌آورد.'),
+Q('urea', '۱۴۰۲/۰۹', 'محصول کدام آنزیم در چرخه اوره به تولید اورنیتین منجر می‌شود؟',
+ ['Argininosuccinate lyase','Arginase','Argininosuccinase','Transcarbamoylase'], 1,
+ '<b>آرژیناز</b> آرژینین را به اوره + اورنیتین هیدرولیز می‌کند. آرژینینوسوکسینات لیاز (= آرژینینوسوکسیناز) آرژینین و فومارات می‌سازد.'),
+Q('urea', '۱۴۰۳/۰۲', 'جای خالی را کامل کنید: 3ATP + ? + NH4+ + Aspartate → 2ADP + AMP + 2Pi + PPi + Fumarate + Urea',
+ ['Carbamoyl phosphate','HCO₃⁻','L-Arginine','Ornithine'], 1,
+ 'در واکنش کلی چرخه‌ی اوره، کربن اوره از <b>بی‌کربنات (HCO₃⁻)</b> می‌آید که در CPS-I با NH₄⁺ ترکیب می‌شود.'),
+Q('urea', '۱۴۰۲/۰۹', 'با در نظر گرفتن واکنش‌های چرخه اوره، جای خالی را کامل کنید (نسخه دیگر)',
+ ['Carbamoyl phosphate','Fumarate','L-Arginine','Ornithine'], 1,
+ '<b>فومارات</b> محصول آرژینینوسوکسینات لیاز است و چرخه‌ی اوره را به چرخه‌ی کربس وصل می‌کند.<br><b>نکته:</b> تصویر واکنش در فایل نبود؛ فقط گزینه‌ها و کلید موجود است.'),
+Q('urea', '۱۴۰۳/۰۹', 'کدام مولکول به ازای هر مول تعداد اتم ازت بیشتری دفع می‌کند؟',
+ ['Ammonia','Creatinine','Urea','Uric acid'], 3,
+ 'تعداد نیتروژن: <b>اسید اوریک ۴</b> | کراتینین ۳ | اوره ۲ | آمونیاک ۱'),
+Q('urea', '۱۴۰۰/۰۹', 'در کدام مورد افزایش اوره خون نمی‌تواند اتفاق بیفتد؟',
+ ['اختلال کبدی','اختلالات کلیوی','افزایش فعالیت CPS-1','افزایش کاتابولیسم پروتئین‌ها'], 0,
+ 'چرخه‌ی اوره در کبد است؛ در <b>نارسایی کبد</b> اوره کم و آمونیاک زیاد می‌شود. نارسایی کلیه (کاهش دفع)، افزایش فعالیت CPS-1 و افزایش کاتابولیسم پروتئین اوره را بالا می‌برند.'),
+Q('urea', 'لیست صدرا', 'اگر اوره خون 70 mg/dl باشد، BUN چند mg/dl است؟', [], null,
+ 'پاسخ: <b>۳۲٫۷ mg/dL</b><br>اوره ۲ نیتروژن (۲۸ گرم) در وزن مولکولی ۶۰ دارد: BUN = اوره × ۲۸/۶۰ ≈ ۷۰ × ۰٫۴۶۷ ≈ ۳۲٫۷'),
+];
+
+
+
+/* ============================================================
+   منطق برنامه — نیازی به تغییر نیست
+   ============================================================ */
+const PARTS = [
+  { name: 'متابولیسم کربوهیدرات', keys: ['hazm','glut','glycogen','glyco','shuttle','gng','krebs'] },
+  { name: 'متابولیسم آمینواسید و پروتئین', keys: ['transam','deam','urea'] },
+];
+const LETTERS = ['الف','ب','ج','د','ه','و'];
+const fa = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const ICON_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+
+const QS = QUESTIONS.map((q,i) => ({...q, id:'q'+i}));
+const byId = Object.fromEntries(QS.map(q => [q.id, q]));
+const isMC = q => Array.isArray(q.options) && q.options.some(o => String(o).trim());
+const STORE = 'biochem-qbank-answers-v2';
+const state = { topic:'all', q:'', answers:{}, open:{}, shuffle:false, order:{}, wrongOnly:false };
+try { state.answers = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state.answers)); } catch(e){} };
+
+/* ---------- dashboard ---------- */
+function renderDash(){
+  $('dash').innerHTML = PARTS.map(p => {
+    const total = QS.filter(q => p.keys.includes(q.topic)).length;
+    return `<div class="part-h"><h2>${p.name}</h2><span>${fa(total)} سوال</span></div><div class="topics">` +
+      p.keys.map((k,i) => {
+        const T = TOPICS[k], qs = QS.filter(q => q.topic===k), mc = qs.filter(isMC);
+        const done = mc.filter(q => state.answers[q.id] !== undefined).length;
+        return `<button class="tcard ${state.topic===k?'active':''}" style="--c:${T.color}" data-t="${k}">
+          <div class="ic">${fa(i+1)}</div><h3>${T.name}</h3>
+          <div class="meta"><span>${fa(qs.length)} سوال</span><span>${fa(done)}/${fa(mc.length)}</span></div>
+          <div class="mini"><i style="width:${mc.length?done/mc.length*100:0}%"></i></div></button>`;
+      }).join('') + '</div>';
+  }).join('');
+}
+
+function renderChips(){
+  const items = [['all','همه','#6366f1']].concat(Object.entries(TOPICS).map(([k,t]) => [k,t.name,t.color]));
+  $('chips').innerHTML = items.map(([k,n,c]) =>
+    `<button class="chip ${state.topic===k?'active':''}" style="--c:${c}" data-t="${k}">${k!=='all'?'<i></i>':''}${n}</button>`).join('');
+}
+
+function renderStats(){
+  const mc = QS.filter(isMC);
+  const done = mc.filter(q => state.answers[q.id] !== undefined);
+  const ok = done.filter(q => state.answers[q.id] === q.answer).length;
+  const p = mc.length ? done.length / mc.length : 0;
+  $('ring').style.strokeDashoffset = 301.6 * (1 - p);
+  $('pct').textContent = fa(Math.round(p*100)) + '٪';
+  $('kOk').textContent = fa(ok);
+  $('kBad').textContent = fa(done.length - ok);
+  $('kLeft').textContent = fa(mc.length - done.length);
+}
+
+/* ---------- question card ---------- */
+function card(q, n, animate, delay){
+  const T = TOPICS[q.topic];
+  const chosen = state.answers[q.id];
+  const answered = chosen !== undefined;
+  const mc = isMC(q);
+  const open = (q.id in state.open) ? state.open[q.id] : answered;
+  let badge = !mc ? '<span class="badge">تشریحی</span>' : '';
+  if (answered && mc) badge = chosen===q.answer ? '<span class="badge ok">درست</span>' : '<span class="badge bad">نادرست</span>';
+  const opts = mc ? '<div class="opts">' + q.options.map((o,i) => {
+    if (!String(o).trim()) return '';
+    let cls = 'opt';
+    if (answered) cls += i===q.answer ? ' correct' : (i===chosen ? ' wrong' : ' dim');
+    const l = answered && i===q.answer ? ICON_CHECK : LETTERS[i];
+    return `<button class="${cls}" data-i="${i}" ${answered?'disabled':''}><span class="l">${l}</span><span class="t">${o}</span></button>`;
+  }).join('') + '</div>' : '';
+  const ans = mc ? `<div class="ans">${ICON_CHECK}پاسخ صحیح: گزینه‌ی ${LETTERS[q.answer]}</div>` : '';
+  return `<article class="q ${open?'open':''} ${animate?'in':''}" style="--c:${T.color};${animate?`animation-delay:${delay}ms`:''}" data-id="${q.id}">
+    <div class="qh"><span class="qn">${fa(String(n).padStart(2,'0'))}</span>
+      <div class="qt"><b>${T.name}</b><span>${esc(q.src||'')}</span></div>${badge}</div>
+    <p class="qq">${q.q}</p>${opts}
+    <button class="reveal">${open?'بستن پاسخ تشریحی':'پاسخ تشریحی'}${ICON_DOWN}</button>
+    <div class="exp"><div><div class="exp-in">${ans}${q.explain||'—'}</div></div></div>
+  </article>`;
+}
+
+function renderList(){
+  let qs = QS.filter(q => state.topic==='all' || q.topic===state.topic);
+  const term = state.q.trim();
+  if (term) qs = qs.filter(q => [q.q, ...(q.options||[]), q.explain, q.src||''].join(' ').replace(/<[^>]+>/g,'').includes(term));
+  if (state.wrongOnly) qs = qs.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.answer);
+
+  let html = '', k = 0;
+  const d = () => Math.min(k++ * 40, 400);
+  if (!qs.length){
+    html = state.wrongOnly ? '<div class="empty"><b>✦</b>سوال غلطی نداری</div>' : '<div class="empty"><b>∅</b>سوالی پیدا نشد</div>';
+  } else if (state.shuffle){
+    qs.sort((a,b) => state.order[a.id] - state.order[b.id]);
+    html = qs.map((q,i) => card(q, i+1, true, d())).join('');
+  } else {
+    for (const [key,t] of Object.entries(TOPICS)){
+      const g = qs.filter(q => q.topic===key);
+      if (!g.length) continue;
+      html += `<div class="sec" style="--c:${t.color}"><i class="sw"></i><h2>${t.name}</h2><span>${fa(g.length)} سوال</span></div>`;
+      html += g.map((q,i) => card(q, i+1, true, d())).join('');
+    }
+  }
+  $('list').innerHTML = html;
+}
+
+function renderAll(){ renderDash(); renderChips(); renderStats(); renderList(); }
+
+function setTopic(t, scroll){
+  state.topic = (state.topic===t && t!=='all') ? 'all' : t;
+  renderDash(); renderChips(); renderList();
+  if (scroll){
+    $('bar').scrollIntoView({behavior:'smooth'});
+    setTimeout(() => { const a = $('chips').querySelector('.active'); if (a) a.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }, 600);
+  }
+}
+
+/* ---------- events ---------- */
+$('dash').addEventListener('click', e => { const b = e.target.closest('.tcard'); if (b) setTopic(b.dataset.t, true); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setTopic(b.dataset.t, false); });
+$('search').addEventListener('input', e => { state.q = e.target.value; renderList(); });
+
+$('list').addEventListener('click', e => {
+  const art = e.target.closest('.q'); if (!art) return;
+  const id = art.dataset.id, q = byId[id];
+  const opt = e.target.closest('.opt');
+  if (opt && !opt.disabled){
+    state.answers[id] = +opt.dataset.i; save();
+    const n = art.querySelector('.qn').textContent;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = card(q, 0, false).replace(/<span class="qn">.*?<\/span>/, `<span class="qn">${n}</span>`);
+    const fresh = tmp.firstElementChild;
+    art.replaceWith(fresh);
+    const hit = fresh.querySelector(state.answers[id]===q.answer ? '.opt.correct' : '.opt.wrong');
+    if (hit) hit.classList.add('pop');
+    renderStats(); renderDash();
+    return;
+  }
+  if (e.target.closest('.reveal')){
+    const open = !art.classList.contains('open');
+    state.open[id] = open;
+    art.classList.toggle('open', open);
+    art.querySelector('.reveal').innerHTML = (open ? 'بستن پاسخ تشریحی' : 'پاسخ تشریحی') + ICON_DOWN;
+  }
+});
+
+$('shuffleBtn').onclick = () => {
+  state.shuffle = !state.shuffle;
+  if (state.shuffle) QS.forEach(q => state.order[q.id] = Math.random());
+  $('shuffleBtn').classList.toggle('on', state.shuffle);
+  renderList();
+};
+$('wrongBtn').onclick = () => { state.wrongOnly = !state.wrongOnly; $('wrongBtn').classList.toggle('on', state.wrongOnly); renderList(); };
+$('resetBtn').onclick = () => {
+  if (!confirm('همه‌ی پاسخ‌ها پاک شود و از اول شروع کنی؟')) return;
+  state.answers = {}; state.open = {}; save(); renderAll();
+};
+
+const topBtn = $('topBtn');
+addEventListener('scroll', () => topBtn.classList.toggle('show', scrollY > 900), {passive:true});
+topBtn.onclick = () => scrollTo({top:0, behavior:'smooth'});
+
+renderAll();
+</script>
+</body>
+</html>
